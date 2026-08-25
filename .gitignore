@@ -1,0 +1,30 @@
+# --- private / user data: never commit ---
+*.azw
+*.azw3
+*.mobi
+*.prc
+*.azw.res
+*.azw.md
+*.voucher
+*.kfx
+*.kfx-zip
+*.k4i
+*.epub
+*.phl
+*.mbpV2
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# --- editors / os ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
