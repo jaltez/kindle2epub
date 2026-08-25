@@ -3,7 +3,7 @@
 #
 # MOBI/AZW3 -> EPUB conversion built on KindleUnpack
 # (https://github.com/kevinhendricks/KindleUnpack, GPL v3),
-# vendored verbatim in azw2epub_lib/kindleunpack/.
+# vendored verbatim in kindle2epub_lib/kindleunpack/.
 
 """MOBI/AZW3 to EPUB helpers."""
 
@@ -12,7 +12,7 @@ import os
 import struct
 import tempfile
 
-from azw2epub_lib.kindleunpack import kindleunpack
+from kindle2epub_lib.kindleunpack import kindleunpack
 
 
 def mobi_metadata(data):
@@ -48,7 +48,7 @@ def mobi_metadata(data):
 def mobi_to_epub(data, epubver="3"):
     """Convert a decrypted MOBI/AZW3 byte string to (title, epub_bytes)."""
     title, _ = mobi_metadata(data)
-    with tempfile.TemporaryDirectory(prefix="azw2epub-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="kindle2epub-") as tmp:
         infile = os.path.join(tmp, "book.mobi")
         outdir = os.path.join(tmp, "out")
         with open(infile, "wb") as f:

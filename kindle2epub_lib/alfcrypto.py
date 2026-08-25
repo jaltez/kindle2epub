@@ -13,7 +13,7 @@ import hmac
 from struct import pack
 import hashlib
 try:
-    from azw2epub_lib import aescbc
+    from kindle2epub_lib import aescbc
 except ImportError:
     import aescbc
 

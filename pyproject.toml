@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "azw2epub"
+name = "kindle2epub"
 version = "1.0.0"
 description = "Standalone Amazon Kindle AZW/AZW3/MOBI/KFX to DRM-free EPUB converter"
 readme = "README.md"
@@ -29,17 +29,17 @@ dependencies = [
 ]
 
 [project.scripts]
-azw2epub = "azw2epub:main"
+kindle2epub = "kindle2epub:main"
 
 [project.urls]
-Homepage = "https://github.com/jaltez/azw2epub"
-Repository = "https://github.com/jaltez/azw2epub"
-Issues = "https://github.com/jaltez/azw2epub/issues"
+Homepage = "https://github.com/jaltez/kindle2epub"
+Repository = "https://github.com/jaltez/kindle2epub"
+Issues = "https://github.com/jaltez/kindle2epub/issues"
 
 [tool.setuptools]
-py-modules = ["azw2epub"]
-packages = ["azw2epub_lib", "azw2epub_lib.kfxlib", "azw2epub_lib.kindleunpack"]
+py-modules = ["kindle2epub"]
+packages = ["kindle2epub_lib", "kindle2epub_lib.kfxlib", "kindle2epub_lib.kindleunpack"]
 
 [tool.setuptools.package-data]
-"azw2epub_lib.kfxlib" = ["*.py"]
-"azw2epub_lib.kindleunpack" = ["*.py"]
+"kindle2epub_lib.kfxlib" = ["*.py"]
+"kindle2epub_lib.kindleunpack" = ["*.py"]

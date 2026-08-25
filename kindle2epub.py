@@ -9,21 +9,21 @@
 # MSIXKFXArchiver (GPL v3), the open-source archiver maintained in the
 # DeDRM_tools fork, because the V10024 voucher envelope cannot be unlocked
 # with the public voucher math alone. The archiver is fetched once, checksum
-# verified, and run by `azw2epub --setup`.
+# verified, and run by `kindle2epub --setup`.
 #
 # KFX -> EPUB conversion uses jhowell's KFX Input plugin library (kfxlib,
-# GPL v3), vendored verbatim in azw2epub_lib/kfxlib.
+# GPL v3), vendored verbatim in kindle2epub_lib/kfxlib.
 #
 # MOBI/AZW3 DRM removal is from DeDRM_tools (mobidedrm.py, GPL v3),
-# vendored verbatim in azw2epub_lib/.
+# vendored verbatim in kindle2epub_lib/.
 
 """Convert Amazon Kindle books (.azw, .azw3, .mobi, .kfx, .kfx-zip) to DRM-free EPUB.
 
 Usage:
-    azw2epub book.azw                # -> "Book Title.epub" in the current directory
-    azw2epub book.azw -o out.epub
-    azw2epub --setup                 # one-time: download the KFX DRM archiver
-    azw2epub --setup -d "C:/Users/you/Documents/My Kindle Content"   # + extract keys & decrypt
+    kindle2epub book.azw                # -> "Book Title.epub" in the current directory
+    kindle2epub book.azw -o out.epub
+    kindle2epub --setup                 # one-time: download the KFX DRM archiver
+    kindle2epub --setup -d "C:/Users/you/Documents/My Kindle Content"   # + extract keys & decrypt
 """
 
 import argparse
@@ -68,7 +68,7 @@ def _state_dir():
     base = os.environ.get("XDG_DATA_HOME")
     if not base:
         base = os.path.join(os.path.expanduser("~"), ".local", "share")
-    d = os.path.join(base, "azw2epub")
+    d = os.path.join(base, "kindle2epub")
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -135,7 +135,7 @@ def setup_archiver(content_dir=None, force=False):
         if os.path.isfile(exe) and not force:
             _log(">> Archiver checksum mismatch - re-downloading.")
         _log(">> Downloading KFX DRM archiver %s ..." % ARCHIVER_RELEASE)
-        tmpdir = tempfile.mkdtemp(prefix="azw2epub-")
+        tmpdir = tempfile.mkdtemp(prefix="kindle2epub-")
         zippath = os.path.join(tmpdir, "DeDRM_tools.zip")
         try:
             urllib.request.urlretrieve(ARCHIVER_RELEASE_URL, zippath)
@@ -183,7 +183,7 @@ def run_archiver(content_dir):
 
     The archiver is a Windows binary; on WSL it runs through interop and its
     outputs land next to the books: <name>.kfx-zip (DRM-free) and
-    azw2epub.k4i (account keyfile, reusable).
+    kindle2epub.k4i (account keyfile, reusable).
     """
     exe = _archiver_exe()
     if not _archiver_available():
@@ -192,7 +192,7 @@ def run_archiver(content_dir):
         if not _archiver_available():
             raise ToolError(
                 "could not install the KFX DRM archiver. Check your internet "
-                "connection and re-run `azw2epub --setup`.")
+                "connection and re-run `kindle2epub --setup`.")
     if not os.path.isdir(content_dir):
         raise ToolError(
             "content directory not found: %s\n"
@@ -205,7 +205,7 @@ def run_archiver(content_dir):
             "TPM-protected keys.\nClose it completely (also check the "
             "notification area / tray) and run this command again.")
     content_w = _winpath(os.path.abspath(content_dir))
-    k4i = os.path.join(content_dir, "azw2epub.k4i")
+    k4i = os.path.join(content_dir, "kindle2epub.k4i")
     k4i_w = _winpath(k4i)
     cwd = _win_cwd()
     _log(">> Decrypting Kindle books in %s ..." % content_dir)
@@ -222,7 +222,7 @@ def run_archiver(content_dir):
             "Common causes:\n"
             "  - The Kindle app version no longer matches the pinned archiver\n"
             "    (supported: Amazon Kindle 1.0.22920). Update the pinned release "
-            "and checksums in azw2epub.py from https://github.com/Satsuoni/DeDRM_tools/releases\n"
+            "and checksums in kindle2epub.py from https://github.com/Satsuoni/DeDRM_tools/releases\n"
             "  - The Kindle app is not signed in, or has no downloaded books.\n"
             "  - The app was running after all (it must be fully closed)." % rc)
     if not produced:
@@ -283,7 +283,7 @@ def _voucher_math_key(voucher_path):
 
     Returns the 16-byte book key or None.
     """
-    from azw2epub_lib import ion as dion
+    from kindle2epub_lib import ion as dion
     k4i = _locate_k4i()
     serials = _load_serials()
     secrets = _load_k4i_secrets(k4i)
@@ -322,7 +322,7 @@ def _decrypt_drmion(book_path, voucher_path, key, resources):
     Returns the plaintext CONT container bytes.
     """
     import lzma
-    from azw2epub_lib import ion as dion
+    from kindle2epub_lib import ion as dion
     from Cryptodome.Cipher import AES
     from Cryptodome.Util.Padding import unpad
 
@@ -385,7 +385,7 @@ def _epub_title(epub_bytes):
 
 
 def _convert_kfx(path, out_epub):
-    from azw2epub_lib.kfxlib.yj_book import YJ_Book
+    from kindle2epub_lib.kfxlib.yj_book import YJ_Book
 
     book = YJ_Book(path)
     data = book.convert_to_epub()
@@ -415,12 +415,12 @@ def convert_kfx_book(book_path, out_epub):
                     "book uses the new KFX DRM voucher, which requires the "
                     "one-time unlock step.\n"
                     "Close the Amazon Kindle app and run:\n"
-                    "  azw2epub --setup -d \"%s\"\n"
+                    "  kindle2epub --setup -d \"%s\"\n"
                     "then convert again." % os.path.dirname(folder))
             _log(">> Using decrypted copy from the unlock step.")
             return _convert_kfx(dec, out_epub)
         # pure-Python path: decrypt the main container, then convert the folder
-        tmp = tempfile.mkdtemp(prefix="azw2epub-")
+        tmp = tempfile.mkdtemp(prefix="kindle2epub-")
         try:
             base = os.path.splitext(os.path.basename(book_path))[0]
             plain = _decrypt_drmion(book_path, voucher_path, key, None)
@@ -502,7 +502,7 @@ def _locate_k4i():
         with open(marker) as f:
             content = f.read().strip()
         if content:
-            p = os.path.join(content, "azw2epub.k4i")
+            p = os.path.join(content, "kindle2epub.k4i")
             if os.path.isfile(p):
                 return p
     return None
@@ -540,7 +540,7 @@ def _mobi_exth_tokens(data):
 
 def _mobi_pids(book_path):
     """Build the pid list for a MOBI book from registered serials."""
-    from azw2epub_lib import kgenpids
+    from kindle2epub_lib import kgenpids
 
     with open(book_path, "rb") as f:
         data = f.read()
@@ -555,8 +555,8 @@ def _mobi_pids(book_path):
 
 
 def convert_mobi_book(book_path, out_epub):
-    from azw2epub_lib import mobidedrm
-    from azw2epub_lib.mobitools import mobi_to_epub
+    from kindle2epub_lib import mobidedrm
+    from kindle2epub_lib.mobitools import mobi_to_epub
 
     pids = _mobi_pids(book_path)
     try:
@@ -565,7 +565,7 @@ def convert_mobi_book(book_path, out_epub):
         raise ToolError(
             "MOBI decryption failed: %s\n"
             "Add your Kindle serial(s) to %s/kindle.serials (one per line) "
-            "or run `azw2epub --add-serial XXXX` and retry." % (e, _STATE))
+            "or run `kindle2epub --add-serial XXXX` and retry." % (e, _STATE))
     title, epub = mobi_to_epub(data)
     with open(out_epub, "wb") as f:
         f.write(epub)
@@ -584,7 +584,7 @@ def _write_output(book_path, convert_fn, output):
     if output:
         convert_fn(book_path, output)
         return output
-    tmp = tempfile.mkdtemp(prefix="azw2epub-")
+    tmp = tempfile.mkdtemp(prefix="kindle2epub-")
     tmp_out = os.path.join(tmp, "out.epub")
     title = convert_fn(book_path, tmp_out)
     out = os.path.join(os.getcwd(),
@@ -604,7 +604,7 @@ def _dispatch_mobi(book, output):
 
 def _main_impl():
     parser = argparse.ArgumentParser(
-        prog="azw2epub",
+        prog="kindle2epub",
         description="Convert Amazon Kindle books (AZW/AZW3/MOBI/KFX) to DRM-free EPUB.",
         epilog="No Calibre, no Kindle app, no GUI.")
     parser.add_argument("book", nargs="?", help="input book file or book folder")
@@ -639,7 +639,7 @@ def _main_impl():
         rc = setup_archiver(args.content_dir)
         if not args.content_dir:
             _log(">> Archiver ready. Next, unlock your books (Kindle app closed):")
-            _log(">>   azw2epub --setup -d \"<kindle content folder>\"")
+            _log(">>   kindle2epub --setup -d \"<kindle content folder>\"")
         return rc
 
     if not args.book:
@@ -654,7 +654,7 @@ def _main_impl():
             raise ToolError(
                 "no .azw file found in %s\n"
                 "Pass the book file itself, its <ASIN>_EBOK folder, or run "
-                "`azw2epub --setup -d <content folder>` first." % book)
+                "`kindle2epub --setup -d <content folder>` first." % book)
         book = azws[0]
 
     kind = _sniff(book)
