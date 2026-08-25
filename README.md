@@ -22,7 +22,7 @@ checksum verification:
 
 ## Requirements
 
-| | |
+| Requirement | Details |
 |---|---|
 | **Python** | 3.8+ |
 | **Windows + the Kindle app** | only for *unlocking* KFX books: the *Amazon Kindle: Reading App* from the Microsoft Store, signed in, with books downloaded. kindle2epub itself runs fine from WSL. |
