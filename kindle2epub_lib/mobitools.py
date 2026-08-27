@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 jalte (https://github.com/jaltez)
+# SPDX-FileCopyrightText: (c) 2026 jaltez (https://github.com/jaltez)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # MOBI/AZW3 -> EPUB conversion built on KindleUnpack

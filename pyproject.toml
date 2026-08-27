@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Standalone Amazon Kindle AZW/AZW3/MOBI/KFX to DRM-free EPUB converter"
 readme = "README.md"
 requires-python = ">=3.8"
-authors = [{ name = "jalte" }]
+authors = [{ name = "jaltez" }]
 keywords = ["kindle", "azw", "azw3", "mobi", "kfx", "epub", "drm", "amazon"]
 classifiers = [
     "Development Status :: 4 - Beta",

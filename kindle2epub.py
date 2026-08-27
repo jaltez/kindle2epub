@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: (c) 2026 jalte (https://github.com/jaltez)
+# SPDX-FileCopyrightText: (c) 2026 jaltez (https://github.com/jaltez)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Standalone Amazon Kindle book (AZW / AZW3 / MOBI / KFX) to DRM-free EPUB converter.
