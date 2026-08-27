@@ -316,7 +316,7 @@ def _voucher_math_key(voucher_path):
     return None
 
 
-def _decrypt_drmion(book_path, voucher_path, key, resources):
+def _decrypt_drmion(book_path, voucher_path, key):
     """Decrypt a DRMION container (Envelope@2.0, AES-128-CBC + LZMA pages).
 
     Returns the plaintext CONT container bytes.
@@ -423,7 +423,7 @@ def convert_kfx_book(book_path, out_epub):
         tmp = tempfile.mkdtemp(prefix="kindle2epub-")
         try:
             base = os.path.splitext(os.path.basename(book_path))[0]
-            plain = _decrypt_drmion(book_path, voucher_path, key, None)
+            plain = _decrypt_drmion(book_path, voucher_path, key)
             plain_path = os.path.join(tmp, base + ".azw")
             with open(plain_path, "wb") as f:
                 f.write(plain)
@@ -432,8 +432,7 @@ def convert_kfx_book(book_path, out_epub):
                     shutil.copyfile(os.path.join(folder, fn),
                                     os.path.join(tmp, fn))
                 elif fn.endswith(".azw.md"):
-                    md = _decrypt_drmion(os.path.join(folder, fn),
-                                         voucher_path, key, None)
+                    md = _decrypt_drmion(os.path.join(folder, fn), voucher_path, key)
                     with open(os.path.join(tmp, fn), "wb") as f:
                         f.write(md)
             return _convert_kfx(tmp, out_epub)
@@ -664,9 +663,11 @@ def _main_impl():
         elif kind == "mobi":
             out = _dispatch_mobi(book, args.output)
         else:
+            with open(book, "rb") as f:
+                head = f.read(8)
             raise ToolError(
                 "unrecognized book format (expected AZW/AZW3/MOBI/KFX). "
-                "Got header bytes: %r" % open(book, "rb").read(8))
+                "Got header bytes: %r" % head)
     except ToolError:
         raise
     except Exception as e:
