@@ -1052,7 +1052,7 @@ class SourceEpub(object):
 
             if enc != "utf-8":
                 for pat in ENCODING_PATS:
-                    new_text, i = re.subn(pat, r"\1utf-8\3", new_text, re.IGNORECASE)
+                    new_text, i = re.subn(pat, r"\1utf-8\3", new_text, flags=re.IGNORECASE)
                     if i:
                         log.info("Changed encoding declaration from %s to UTF-8 in %s" % (enc.upper(), f.name))
 
